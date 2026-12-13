@@ -1,0 +1,24 @@
+# Environment and secrets
+.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Generated data (the ETL creates these CSVs)
+data/raw/*.csv
+!data/raw/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+.emacs.d/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

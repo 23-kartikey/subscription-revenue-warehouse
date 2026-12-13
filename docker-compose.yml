@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: subscription-warehouse-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-subscription_warehouse}
+      POSTGRES_USER: ${POSTGRES_USER:-warehouse_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - warehouse_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-warehouse_user} -d ${POSTGRES_DB:-subscription_warehouse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  etl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["etl"]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-subscription_warehouse}
+      DB_USER: ${POSTGRES_USER:-warehouse_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
+      PYTHONPATH: /app/src
+      RANDOM_SEED: ${RANDOM_SEED:-42}
+      CUSTOMER_COUNT: ${CUSTOMER_COUNT:-250}
+      DATA_END_DATE: ${DATA_END_DATE:-2026-11-30}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["python", "-m", "warehouse_etl.cli", "all", "--output-dir", "/app/data/raw"]
+
+volumes:
+  warehouse_pgdata:
+    name: subscription_warehouse_pgdata

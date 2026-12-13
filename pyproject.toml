@@ -1,0 +1,13 @@
+[project]
+name = "subscription-revenue-warehouse"
+version = "1.0.0"
+description = "A reproducible SaaS subscription and revenue analytics warehouse"
+requires-python = ">=3.11"
+dependencies = ["psycopg[binary]>=3.2,<4"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
